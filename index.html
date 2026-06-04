@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: Disclosure (B1 Level)</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fbi: {
+                            bg: '#050505',
+                            panel: '#0a0a0a',
+                            green: '#22c55e',
+                            greenGlow: 'rgba(34, 197, 94, 0.3)',
+                            text: '#e2e8f0',
+                            muted: '#475569',
+                            red: '#dc2626',
+                            redGlow: 'rgba(220, 38, 38, 0.4)'
+                        }
+                    },
+                    fontFamily: {
+                        terminal: ['"Share Tech Mono"', 'monospace'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           WOLFLIX ENGINE - TOP SECRET vs COSMIC TERROR (B1 VERSION)
+           ================================================================== */
+        
+        :root {
+            --bg-main: #050505;
+            --panel-bg: rgba(10, 15, 10, 0.9);
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --accent: #22c55e; /* Terminal Green */
+            --accent-glow: rgba(34, 197, 94, 0.2);
+            --border-color: #166534;
+            --btn-text: #000000;
+            --font-head: 'Share Tech Mono', monospace;
+            --shadow: 0 0 20px rgba(34, 197, 94, 0.1);
+        }
+
+        body.theme-terror {
+            --bg-main: #000000;
+            --panel-bg: rgba(15, 5, 5, 0.95);
+            --text-main: #f8fafc;
+            --text-muted: #991b1b;
+            --accent: #dc2626; /* Blood Red */
+            --accent-glow: rgba(220, 38, 38, 0.4);
+            --border-color: #7f1d1d;
+            --btn-text: #ffffff;
+            --shadow: 0 10px 40px rgba(220, 38, 38, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-base);
+            transition: all 1s ease-in-out;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%; opacity: 0.3;
+        }
+
+        .slide {
+            display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10;
+        }
+        .slide.active { display: flex; animation: bootUp 0.6s ease-out forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content {
+            margin: 0 auto; width: 100%; max-width: 1000px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; flex-shrink: 0; padding: 2rem 0;
+        }
+
+        @keyframes bootUp {
+            0% { opacity: 0; transform: scale(0.98); filter: brightness(2) contrast(2); }
+            100% { opacity: 1; transform: scale(1); filter: brightness(1) contrast(1); }
+        }
+
+        .x-panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            border-radius: 4px; transition: all 0.4s ease;
+        }
+        
+        h1, h2, h3, .font-tech { font-family: var(--font-head); }
+
+        .x-btn {
+            background-color: transparent; color: var(--accent);
+            font-family: var(--font-head); font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em;
+            border-radius: 2px; transition: all 0.2s;
+            box-shadow: inset 0 0 10px var(--accent-glow); border: 1px solid var(--accent); cursor: pointer;
+        }
+        .x-btn:hover { background-color: var(--accent); color: var(--bg-main); box-shadow: 0 0 20px var(--accent-glow); }
+
+        .top-secret-folder {
+            background: #111; border: 1px solid var(--border-color); border-left: 6px solid var(--accent);
+            padding: 1.5rem; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .top-secret-folder:hover { background: #1a1a1a; box-shadow: 0 0 15px var(--accent-glow); transform: translateX(5px); }
+        .folder-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s ease; }
+        .top-secret-folder.open .folder-content { max-height: 500px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); }
+        
+        /* Matching Game Logic */
+        .match-btn {
+            width: 100%; padding: 1rem; text-align: left; border: 2px solid var(--border-color); 
+            border-radius: 4px; background: var(--panel-bg); cursor: pointer; transition: all 0.2s;
+            font-family: var(--font-base); font-weight: 700; color: var(--text-main);
+        }
+        .match-btn:hover:not(.matched) { border-color: var(--accent); }
+        .match-btn.selected { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: scale(1.02); }
+        .match-btn.matched { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); color: #22c55e; pointer-events: none; }
+        body.theme-terror .match-btn.matched { border-color: #dc2626; background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+        
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); border-color: red; }
+            50% { transform: translateX(5px); border-color: red; }
+            75% { transform: translateX(-5px); border-color: red; }
+        }
+        .error-shake { animation: shakeError 0.4s ease; }
+
+        .follow-up-box { background: rgba(0,0,0,0.4); border-left: 2px solid var(--accent); padding: 1rem; margin-top: 1rem; text-align: left; }
+
+        /* THE SIGNAL TRANSITION */
+        #signal-layer {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: none; opacity: 1; pointer-events: none;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)" opacity="0.4"/%3E%3C/svg%3E');
+        }
+        .signal-active { display: flex !important; flex-direction: column; justify-content: center; align-items: center; animation: staticNoise 4s forwards; }
+        .alien-text { font-family: monospace; font-size: 3rem; color: #dc2626; letter-spacing: 10px; opacity: 0; animation: glitchText 3s forwards; }
+        
+        @keyframes staticNoise { 0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes glitchText { 20% { opacity: 1; transform: skew(-10deg); } 40% { opacity: 0; } 60% { opacity: 1; transform: skew(10deg); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* Praise System */
+        @keyframes toastUp { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 10%, 90% { transform: translate(-50%, 0) scale(1); opacity: 1; filter: drop-shadow(0 0 15px var(--accent-glow)); } 100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; } }
+        .toast-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-[var(--bg-main)]">
+
+    <!-- SIGNAL INTERCEPTION -->
+    <div id="signal-layer">
+        <h1 class="alien-text">⍙⟒ ⏃⍀⟒ ⊑⟒⍀⟒</h1>
+        <h2 class="font-tech text-white mt-4 tracking-[0.5em] text-2xl animate-pulse">CLASSIFIED DATA BREACH</h2>
+    </div>
+
+    <!-- PRAISE TOAST -->
+    <div id="praise-popup" class="fixed top-[12%] left-1/2 hidden z-[10000] pointer-events-none transform -translate-x-1/2">
+        <div class="x-panel px-8 py-4 flex items-center gap-4 border-2 border-[var(--accent)] bg-black/90 shadow-[0_0_30px_var(--accent-glow)]">
+            <span id="praise-icon" class="text-3xl">👽</span>
+            <span id="praise-text" class="text-[var(--accent)] font-black text-xl md:text-2xl uppercase tracking-widest font-tech"></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="h-16 shrink-0 bg-[#020202] border-b border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 shadow-md relative transition-colors duration-500">
+        <div class="flex items-center gap-3 md:gap-4">
+            <span class="text-2xl drop-shadow-md text-[var(--accent)]">🛰️</span>
+            <h1 class="font-tech font-bold tracking-widest text-lg text-[var(--text-main)] uppercase hidden md:block" id="header-title">Dept. of Defense</h1>
+            <span class="bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/50 font-bold text-[10px] md:text-xs px-2 py-1 rounded tracking-widest uppercase font-tech">LEVEL: B1</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-4">
+            <div class="flex items-center gap-2 border border-[var(--border-color)] rounded px-3 py-1 bg-black hidden lg:flex">
+                <span class="text-[10px] text-[var(--text-muted)] font-bold mr-1 uppercase tracking-widest font-tech">Feedback:</span>
+                <button onclick="triggerPraise('THE TRUTH IS OUT THERE!', '🛸')" class="text-lg hover:scale-125 transition-transform" title="The Truth">🛸</button>
+                <button onclick="triggerPraise('MIND BLOWN!', '🤯')" class="text-lg hover:scale-125 transition-transform" title="Mind Blown">🤯</button>
+                <button onclick="triggerPraise('FILES DECLASSIFIED!', '📁')" class="text-lg hover:scale-125 transition-transform" title="Declassified">📁</button>
+            </div>
+            <button onclick="toggleFullscreen()" class="text-[var(--text-muted)] hover:text-[var(--accent)] px-3 py-1.5 text-[10px] uppercase tracking-widest hidden sm:block font-tech font-bold transition-colors">[ Fullscreen ]</button>
+            <button onclick="toggleNotepad()" class="x-btn px-4 py-1.5 text-[10px] md:text-xs uppercase tracking-widest">Area 51 Logs</button>
+        </div>
+    </header>
+
+    <!-- MAIN AREA -->
+    <main class="flex-1 overflow-y-auto w-full relative z-10 scroll-smooth double-click-area">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ============================================== -->
+            <!-- ACT I: THE CLASSIFIED FILES (Pages 1-4)        -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 1: COVER -->
+            <section class="slide active p-4 md:p-8">
+                <div class="page-content">
+                    <div class="w-full max-w-2xl aspect-video x-panel p-2 mb-8 mx-auto flex justify-center bg-black overflow-hidden shadow-[0_0_30px_var(--accent-glow)] transform -rotate-1 hover:rotate-0 transition-transform">
+                        <!-- Nova Capa solicitada -->
+                        <img src="https://cadernopop.com.br/wp-content/uploads/2025/12/Disclosure-Day_Steven-1.webp" alt="Disclosure Day Cover" class="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity border border-gray-700">
+                    </div>
+                    
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-[var(--accent)] mb-3 px-4 py-1 font-tech bg-[var(--accent)]/10 border border-[var(--accent)]">B1 INTERMEDIATE MODULE</span>
+                    <h1 class="text-5xl md:text-7xl font-black uppercase tracking-widest mb-4 text-[var(--text-main)] font-tech drop-shadow-[0_0_10px_var(--accent-glow)]">Disclosure Day</h1>
+                    <h2 class="text-xl md:text-2xl font-bold text-[var(--text-muted)] mb-8 uppercase tracking-widest font-base">Are we alone?</h2>
+                    
+                    <button onclick="nextSlide()" class="x-btn text-xl px-12 py-4">DECRYPT FILES</button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: TEACHER BRIEFING -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Protocol 01</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">Orientation</h1>
+                    
+                    <div class="x-panel p-8 md:p-10 max-w-4xl w-full text-lg leading-relaxed text-left mx-auto">
+                        <p class="mb-4 font-bold text-2xl border-b border-[var(--border-color)] pb-4 text-white font-tech">B1 (Intermediate)</p>
+                        <p class="mb-8 text-[var(--text-muted)] font-base">Welcome, Agent. Today we will investigate alien mysteries, fake news, and government secrets.</p>
+                        
+                        <div class="bg-black/50 p-6 border border-[var(--border-color)] shadow-inner">
+                            <h3 class="font-bold font-tech uppercase text-sm mb-4 text-[var(--accent)] tracking-widest">Grammar & Lexicon:</h3>
+                            <ul class="list-none pl-2 space-y-4 font-base text-gray-300">
+                                <li class="flex items-center gap-3"><span class="text-xl">🕵️‍♂️</span> <strong>Present Modals of Speculation:</strong> How to guess things we are not sure about (Must be, Might be, Can't be).</li>
+                                <li class="flex items-center gap-3"><span class="text-xl">🛸</span> <strong>Sci-Fi Vocabulary:</strong> UFO, Secret, Fake, Invasion.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (THE UNIVERSE) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Query 1</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">The Silence</h1>
+                    
+                    <div class="x-panel p-10 max-w-4xl w-full text-center mx-auto border-t-2 border-[var(--accent)]">
+                        <span class="text-7xl mb-8 block opacity-80">🌌</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-white font-base">
+                            "The universe has trillions of planets. Do you believe there are other living creatures out there?"
+                        </p>
+                        <div class="follow-up-box mx-auto max-w-xl">
+                            <p class="font-bold text-[var(--accent)] text-xs uppercase tracking-widest mb-1 font-tech">🗣️ Agent Prompt:</p>
+                            <p class="italic text-lg font-medium text-gray-400 font-base">"I think there are aliens because..." / "I don't think they exist because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (THE DISCLOSURE) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Query 2</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">The Big Secret</h1>
+                    
+                    <div class="x-panel p-10 max-w-4xl w-full text-center mx-auto border-t-2 border-[var(--accent)]">
+                        <span class="text-7xl mb-8 block opacity-80">📺</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-white font-base">
+                            "Imagine the government goes on TV today and says: 'Aliens are real and they are here.' What will people do?"
+                        </p>
+                        <div class="follow-up-box mx-auto max-w-xl">
+                            <p class="font-bold text-[var(--accent)] text-xs uppercase tracking-widest mb-1 font-tech">🗣️ Agent Prompt:</p>
+                            <p class="italic text-lg font-medium text-gray-400 font-base">"If that happens, people will probably..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT II: THE X-FILES (Pages 5-8)                -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 5: ACTIVE LEXICON (MATCHING GAME) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Database Decryption</h2>
+                    <h1 class="text-4xl md:text-5xl font-black font-tech uppercase tracking-widest mb-4 text-[var(--text-main)]">Alien Lexicon Matrix</h1>
+                    <p class="text-lg text-[var(--text-muted)] mb-8 font-base font-medium">Connect the word with its true meaning to decrypt the files.</p>
+
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex-words">
+                            <button class="match-btn word-btn" data-match="1" onclick="handleMatchSelect(this, 'word')">UFO</button>
+                            <button class="match-btn word-btn" data-match="2" onclick="handleMatchSelect(this, 'word')">Fake / Hoax</button>
+                            <button class="match-btn word-btn" data-match="3" onclick="handleMatchSelect(this, 'word')">Secret</button>
+                            <button class="match-btn word-btn" data-match="4" onclick="handleMatchSelect(this, 'word')">Invasion</button>
+                        </div>
+                        <!-- Definitions (Mixed) -->
+                        <div class="flex-1 space-y-4" id="lex-defs">
+                            <button class="match-btn def-btn text-sm" data-match="3" onclick="handleMatchSelect(this, 'def')">Information that is hidden from the public.</button>
+                            <button class="match-btn def-btn text-sm" data-match="1" onclick="handleMatchSelect(this, 'def')">Unidentified Flying Object. A mysterious ship in the sky.</button>
+                            <button class="match-btn def-btn text-sm" data-match="4" onclick="handleMatchSelect(this, 'def')">When an army or aliens enter a place to take control.</button>
+                            <button class="match-btn def-btn text-sm" data-match="2" onclick="handleMatchSelect(this, 'def')">A story or video that is not real, made to trick people.</button>
+                        </div>
+                    </div>
+                    
+                    <div id="lex-success" class="hidden mt-8 w-full max-w-5xl mx-auto text-left">
+                        <div class="bg-black/50 p-6 rounded border border-[var(--accent)] shadow-[0_0_15px_var(--accent-glow)]">
+                            <p class="text-[var(--accent)] font-bold font-tech uppercase tracking-widest text-xl mb-4 animate-pulse">> DECRYPTION COMPLETE. FOLLOW-UP REQUIRED:</p>
+                            <p class="text-white text-lg font-medium italic mb-2">"Do you think most <span class="text-[var(--accent)] font-bold">UFO</span> videos on the internet are real or <span class="text-[var(--accent)] font-bold">fake</span>?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: REAL CASE 1 (ROSWELL) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Case File 1947</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">The Roswell Incident</h1>
+                    
+                    <div class="x-panel p-8 md:p-10 max-w-5xl w-full text-left mx-auto flex flex-col md:flex-row gap-8 items-center border-l-4 border-l-[var(--accent)]">
+                        <div class="flex-1">
+                            <p class="text-2xl font-black text-white mb-2 font-tech tracking-widest">New Mexico, USA. 1947.</p>
+                            <p class="text-base text-gray-300 mb-6 leading-relaxed font-base">
+                                A strange object crashed on a farm. First, the military said it was a "flying disc." A few hours later, they changed the story and said it was just a weather balloon. They took all the pieces away.
+                            </p>
+                            <div class="bg-black/40 p-5 rounded border border-gray-700">
+                                <p class="text-sm font-bold text-[var(--accent)] uppercase tracking-widest mb-2 font-tech">🕵️‍♂️ Detective Follow-up:</p>
+                                <p class="text-white font-medium mb-2">Why did they change the story so fast?</p>
+                                <p class="text-gray-400 italic font-base">"I think they changed the story because they wanted to keep a <strong class="text-white">secret</strong>..."</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 w-full flex flex-col items-center justify-center text-center p-6 bg-black/50 border border-gray-800 rounded-xl">
+                            <span class="text-8xl md:text-9xl mb-4 drop-shadow-[0_0_30px_var(--accent-glow)] grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer">🏜️🛸</span>
+                            <p class="text-xs font-tech text-[var(--text-muted)] uppercase tracking-widest border border-gray-700 px-3 py-1 bg-black">Classified Zone</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 7: REAL CASE 2 (CAMPO LARGO UFO - 2026) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-red-500 animate-pulse">> Priority Alert</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">Campo Largo Incident</h1>
+                    
+                    <div class="x-panel p-8 md:p-10 max-w-5xl w-full text-left mx-auto flex flex-col md:flex-row gap-8 items-center border-l-4 border-l-red-600 bg-red-900/5">
+                        <div class="flex-1 order-2 md:order-1 flex flex-col items-center justify-center text-center p-6 bg-black/60 border border-red-900/50 rounded-xl shadow-[0_0_30px_rgba(220,38,38,0.1)]">
+                            <span class="text-7xl md:text-8xl mb-4 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)] animate-pulse">🌳🔊🛸</span>
+                            <p class="text-[10px] font-tech text-red-500 uppercase tracking-widest font-bold border border-red-800 px-3 py-1 bg-red-950/30">[ AUDIO ANOMALY DETECTED ]</p>
+                            
+                            <div class="mt-6 w-full text-left bg-black/80 p-5 border-l-2 border-red-500">
+                                <p class="font-bold text-red-500 text-[10px] uppercase tracking-widest mb-2 font-tech">🗣️ Agent Interrogation:</p>
+                                <p class="font-medium text-sm text-white mb-2 leading-relaxed">The man heard a mechanical "growling" in the dark forest. What would you do in this situation?</p>
+                                <p class="font-medium text-sm text-gray-400 italic mb-4">"If I heard that sound, I would..."</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 order-1 md:order-2">
+                            <p class="text-2xl font-black text-red-500 mb-2 font-tech tracking-widest drop-shadow-md">Campo Largo, Paraná. 2026.</p>
+                            <p class="text-base text-gray-300 mb-6 leading-relaxed font-base">
+                                A scary report happened this year. A man saw a huge 70-meter object flying over a dark river in the forest. The object had strange lights and made a deep, mechanical <strong class="text-red-500 border-b border-red-500 pb-0.5">"growling"</strong> sound.
+                            </p>
+                            <div class="bg-black/40 p-5 rounded border border-gray-700">
+                                <p class="text-sm font-bold text-[var(--accent)] uppercase tracking-widest mb-2 font-tech">🕵️‍♂️ Detective Analysis:</p>
+                                <p class="text-gray-400 italic font-base">"Is this real or a <strong class="text-white">fake</strong> story? Why do you think so many UFOs appear in isolated places like farms and forests?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 8: GRAMMAR FOCUS 1 -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> System Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">Modals of Speculation</h1>
+                    
+                    <div class="x-panel p-10 max-w-4xl w-full text-left mx-auto border-t-2 border-[var(--border-color)]">
+                        <p class="text-xl font-bold text-white mb-6 font-base">How do we act like detectives and guess what is happening right now?</p>
+                        
+                        <p class="text-lg text-gray-300 mb-8 leading-relaxed font-base">
+                            When we are not 100% sure, we use modal verbs to show probability. 
+                        </p>
+                        
+                        <div class="bg-black/80 p-6 rounded border border-[var(--border-color)] font-tech">
+                            <p class="text-white mb-4 text-lg"><strong class="text-[var(--accent)] text-2xl">Must be:</strong> I am almost 100% sure it is YES. <br><span class="text-sm text-gray-400">"It is very fast. It must be a spaceship."</span></p>
+                            <p class="text-white mb-4 text-lg"><strong class="text-yellow-500 text-2xl">Might be:</strong> It is possible (50% Maybe). <br><span class="text-sm text-gray-400">"Look at that light. It might be a star, or it might be a UFO."</span></p>
+                            <p class="text-white text-lg"><strong class="text-red-500 text-2xl">Can't be:</strong> I am almost 100% sure it is NO (Impossible). <br><span class="text-sm text-gray-400">"It has no wings. It can't be an airplane."</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: GRAMMAR STRUCTURE (PRACTICE) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> System Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-10 text-[var(--text-main)]">The Logic</h1>
+                    
+                    <div class="space-y-6 w-full max-w-4xl mx-auto text-left">
+                        <div class="x-panel p-6 border-l-4 border-red-500">
+                            <p class="text-sm font-bold text-red-400 uppercase tracking-widest mb-2 font-tech">Impossible (Negative Deduction)</p>
+                            <p class="text-xl font-bold text-white font-base">"The creature is 3 meters tall. It <span class="text-red-500 underline">can't be</span> a human."</p>
+                        </div>
+                        <div class="x-panel p-6 border-l-4 border-yellow-500">
+                            <p class="text-sm font-bold text-yellow-400 uppercase tracking-widest mb-2 font-tech">Possibility (Theory)</p>
+                            <p class="text-xl font-bold text-white font-base">"The video is blurry. It <span class="text-yellow-500 underline">might be</span> a fake."</p>
+                        </div>
+                        <div class="x-panel p-6 border-l-4 border-[var(--accent)]">
+                            <p class="text-sm font-bold text-[var(--accent)] uppercase tracking-widest mb-2 font-tech">Certainty (Evidence)</p>
+                            <p class="text-xl font-bold text-white font-base">"The government is hiding the files. It <span class="text-[var(--accent)] underline">must be</span> a big secret."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: MINIGAME (THE FBI AGENT) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-tech tracking-widest mb-2 uppercase text-xs text-[var(--accent)]">> Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-[var(--text-main)]">The Detective</h1>
+                    <p class="text-center text-lg mb-10 text-gray-400 font-bold max-w-2xl mx-auto font-base">Complete the sentences using Must be, Might be, or Can't be. Click the blank space to check.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-bold font-base">
+                        <div class="top-secret-folder text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-gray-400 text-sm mb-2 uppercase tracking-widest font-tech">Evidence: The video of the alien is clearly a computer animation.</p>
+                            <p class="text-white">"It <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> an alien. It <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> a fake."</p>
+                            <div class="folder-content text-[var(--accent)] font-tech text-2xl tracking-widest uppercase">
+                                > CAN'T BE / MUST BE
+                            </div>
+                        </div>
+                        <div class="top-secret-folder text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-gray-400 text-sm mb-2 uppercase tracking-widest font-tech">Evidence: I see a light in the dark sky, but it's not moving.</p>
+                            <p class="text-white">"It <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> a star, or maybe a drone."</p>
+                            <div class="folder-content text-[var(--accent)] font-tech text-2xl tracking-widest uppercase">
+                                > MIGHT BE / COULD BE
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: THE ESCALATION (PRE-MECHANIC) -->
+            <section class="slide p-4 md:p-8 text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center w-full">
+                        <span class="text-6xl md:text-7xl mb-6 block opacity-80 text-[var(--accent)] animate-pulse">📡</span>
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-xs text-[var(--accent)]">Incoming Data</h2>
+                        <h1 class="text-5xl md:text-7xl font-black font-tech uppercase tracking-widest mb-8 text-white">Intercepting Signal</h1>
+                        <div class="x-panel p-10 max-w-3xl border-l-4 border-l-[var(--accent)] text-xl leading-relaxed font-bold italic text-gray-300 shadow-2xl w-full font-base">
+                            "Sir, our satellites are receiving a massive signal. It is taking control of every TV channel on Earth."
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 12: THE SIGNAL (WOW MECHANIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-sm text-[var(--accent)] animate-pulse">Action Required</h2>
+                        <h1 class="text-5xl md:text-7xl font-black font-tech uppercase tracking-widest mb-10 text-white drop-shadow-[0_0_15px_var(--accent-glow)]">Establish Connection</h1>
+                        
+                        <p class="text-xl font-bold mb-16 opacity-80 max-w-2xl text-[var(--text-muted)] font-base">
+                            Warning: Accepting this video will reveal the truth about the invasion.
+                        </p>
+                        
+                        <button onclick="triggerSignalEvent()" class="x-btn px-12 py-6 text-2xl md:text-3xl w-full max-w-md bg-black border-2 border-[var(--accent)] shadow-[0_0_30px_var(--accent-glow)]" id="signal-btn">
+                            ACCEPT BROADCAST
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- THEME SHIFTS TO COSMIC TERROR MODE             -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 13: SCREENING PREP -->
+            <section class="slide p-4 md:p-8 text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                        <span class="text-7xl md:text-8xl mb-6 block drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]">👁️</span>
+                        <h2 class="font-tech font-bold tracking-widest mb-3 uppercase text-xs text-red-500 animate-pulse">Threat Level: Midnight</h2>
+                        <h1 class="text-4xl md:text-6xl font-tech font-black uppercase tracking-widest mb-8 text-white">Visual Confirmation</h1>
+                        
+                        <div class="x-panel p-8 md:p-10 max-w-3xl border-t-4 border-t-red-600 text-lg leading-relaxed text-left w-full shadow-[0_0_30px_rgba(220,38,38,0.2)] font-base">
+                            <p class="mb-4 font-bold text-white border-b border-red-900/50 pb-4">
+                                You are about to watch the intercepted footage of "Disclosure Day".
+                            </p>
+                            <p class="mb-2 text-gray-300">> Observe the global panic when the ships appear.</p>
+                            <p class="mb-2 text-gray-300">> Listen to the President's speech.</p>
+                            <p class="font-bold text-red-400">> Ask yourself: Are they friendly or hostile?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 14: THE SCREENING ROOM -->
+            <section class="slide p-4 md:p-8 h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Classified Footage</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-white text-center drop-shadow-md">Disclosure Trailer</h1>
+                    
+                    <div class="w-full aspect-video rounded overflow-hidden border-4 border-red-900 bg-black shadow-[0_0_50px_rgba(220,38,38,0.4)] relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/icDuEHSxE-w?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT IV: ANALYSIS (Pages 15-18)                 -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 15: COMPREHENSION CHECK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Data Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-10 text-white text-center">Comprehension</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full font-base">
+                        <div class="top-secret-folder !border-red-800 text-left" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: What do the people do when the ships appear in the sky?</p>
+                            <div class="folder-content text-red-400 font-bold text-lg md:text-xl mt-4 font-tech uppercase tracking-widest">
+                                > They panic, scream, and run.
+                            </div>
+                        </div>
+                        <div class="top-secret-folder !border-red-800 text-left" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: Does the President know what the aliens want?</p>
+                            <div class="folder-content text-red-400 font-bold text-lg md:text-xl mt-4 font-tech uppercase tracking-widest">
+                                > No. He says "We don't know what they want."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 16: SCRIPT ANALYSIS -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Audio Log Decryption</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-6 text-white text-center">The President's Speech</h1>
+                    <p class="text-sm text-gray-400 mb-8 font-base uppercase tracking-widest">Click the red words to cross-reference the database.</p>
+
+                    <div class="x-panel p-8 md:p-12 max-w-4xl mx-auto w-full text-left font-medium text-lg md:text-xl leading-loose text-gray-300 font-base border border-red-900 bg-black/60 shadow-inner">
+                        "My fellow Americans. For decades, we believed we were alone. But yesterday, the <span class="clickable-word" onclick="showDef('Invasion', 'When an army or aliens enter a place to take control.', 'Is this an invasion or a peaceful visit?', 'If they wanted to invade, why wait so long?')">invasion 🖱️</span> began. The objects in the sky are not ours. They have deactivated our nuclear launch codes. The <span class="clickable-word" onclick="showDef('Panic', 'Sudden fear that makes people run or scream.', 'Mass panic spread through the streets.', 'What is the first thing people do when they panic?')">panic 🖱️</span> in the streets is understandable. The <span class="clickable-word" onclick="showDef('Truth', 'What is real, not fake.', 'The truth was finally revealed.', 'Are people ready to handle the truth?')">truth 🖱️</span> is... we don't know what they want. Stay in your homes. Do not engage."
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: GRAMMAR APPLIED (MOVIE VS REALITY) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Pattern Recognition</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-8 text-white text-center">Movie vs. Real Life</h1>
+                    
+                    <div class="x-panel p-10 max-w-5xl w-full text-left mx-auto border-t-4 border-red-600 bg-red-900/5">
+                        <p class="text-xl font-bold text-white mb-6 font-base leading-relaxed text-center">
+                            Notice the similarities between the movie and the real-life UFO in Paraná (Campo Largo).
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 font-base">
+                            <div class="bg-black/80 p-6 border border-gray-700 rounded shadow-md">
+                                <h3 class="text-red-500 font-black text-xl mb-3 uppercase tracking-widest font-tech">🎬 The Movie</h3>
+                                <ul class="list-disc pl-5 text-gray-300 space-y-2">
+                                    <li>Massive mechanical ships hovering in the dark.</li>
+                                    <li>Deactivation of human technology.</li>
+                                    <li>Loud mechanical noises.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-black/80 p-6 border border-gray-700 rounded shadow-md border-b-4 border-b-[var(--accent)]">
+                                <h3 class="text-[var(--accent)] font-black text-xl mb-3 uppercase tracking-widest font-tech">🌳 Paraná Case</h3>
+                                <ul class="list-disc pl-5 text-gray-300 space-y-2">
+                                    <li>A 70-meter object hovering over a dark river.</li>
+                                    <li>Emitted a bizarre mechanical "growl".</li>
+                                    <li>Recorded by a normal person.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-black/50 p-6 rounded text-left border border-red-900 font-base mt-2">
+                            <p class="font-bold text-red-500 text-sm mb-4 tracking-widest uppercase font-tech">🗣️ Detective Prompt:</p>
+                            <p class="text-lg text-white font-medium mb-3">Why are movies and real-life sightings so similar? Explain using Must be / Might be:</p>
+                            <p class="italic text-base text-gray-400 font-medium mb-2">"The movie director <strong class="text-red-500 underline">might be</strong> a government agent..."</p>
+                            <p class="italic text-base text-gray-400 font-medium">"The UFOs in Brazil <strong class="text-yellow-500 underline">must be</strong> real because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT V: SURVIVAL & DEBATES (Pages 18-21)        -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 18: DEEP DISCUSSION 1 (THE PANIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Philosophy</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-10 text-white text-center">The Mass Panic</h1>
+                    
+                    <div class="x-panel p-12 max-w-4xl mx-auto w-full text-center shadow-[0_0_40px_rgba(220,38,38,0.4)]">
+                        <span class="text-7xl mb-6 block drop-shadow-md">🏃‍♂️ 💥</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-8 text-white font-base">
+                            "Governments say they hide the truth 'to prevent mass panic'. Do you agree? Are ordinary people ready to know that aliens exist?"
+                        </p>
+                        
+                        <div class="bg-black/40 p-6 rounded text-left border border-red-900/50">
+                            <p class="font-bold text-red-500 font-tech text-sm mb-2 tracking-widest uppercase">🗣️ Debate Prompt:</p>
+                            <p class="italic text-xl text-gray-300 font-medium font-base">"I think people are ready / are not ready because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 19: ROLEPLAY (CONSPIRACY VS SKEPTIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Roleplay / Debate</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-10 text-white text-center">The Interrogation</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto min-h-[40vh]">
+                        <!-- Student -->
+                        <div class="flex-1 x-panel p-8 flex flex-col justify-center text-center border-t-4 border-t-yellow-500 bg-yellow-900/10">
+                            <h3 class="text-3xl font-black mb-3 uppercase text-yellow-500 font-tech tracking-widest">Student</h3>
+                            <p class="text-xs opacity-60 tracking-widest mb-8 font-bold uppercase font-base text-gray-400">Plays: The Believer</p>
+                            <p class="text-xl italic mb-6 font-medium text-white font-base">"The video in Paraná <span class="text-yellow-500">must be</span> real! Aliens are here!"</p>
+                        </div>
+                        
+                        <!-- Teacher -->
+                        <div class="flex-1 x-panel p-8 flex flex-col justify-center text-center border-t-4 border-t-gray-500 bg-gray-900/30">
+                            <h3 class="text-3xl font-black mb-3 uppercase text-gray-400 font-tech tracking-widest">Teacher</h3>
+                            <p class="text-xs opacity-60 tracking-widest mb-8 font-bold uppercase font-base text-gray-500">Plays: The Skeptic</p>
+                            <p class="text-xl italic mb-6 font-medium text-white font-base">"You are crazy. It <span class="text-red-500">can't be</span> an alien. It <span class="text-yellow-500">might be</span> a drone."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 20: SURVIVAL SCENARIO -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500 text-center">Survival Protocol</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-tech uppercase tracking-widest mb-10 text-white text-center">What Would You Do?</h1>
+                    
+                    <div class="x-panel p-12 max-w-4xl mx-auto w-full text-center border-2 border-red-900 bg-black">
+                        <span class="text-7xl mb-8 block opacity-90 drop-shadow-md">🎒 🏃</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-10 text-white">
+                            "The President just announced that the invasion is starting. The power will go out in 1 hour. What are the first 3 things you pack in your bag?"
+                        </p>
+                        <ul class="text-left max-w-md mx-auto text-xl text-gray-300 font-base space-y-4">
+                            <li>1. I will take...</li>
+                            <li>2. Then, I need...</li>
+                            <li>3. Finally...</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 21: HOMEWORK & RATING -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-red-500">Session Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-black font-tech uppercase tracking-widest mb-10 text-white">Connection Terminated</h1>
+                    
+                    <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                        <!-- Homework -->
+                        <div class="x-panel p-10 text-left border-2 border-red-900 relative bg-black/80">
+                            <div class="absolute -top-4 -right-4 bg-red-600 text-white font-black uppercase tracking-widest px-6 py-2 text-xs font-tech shadow-[0_0_15px_#dc2626]">TOP SECRET</div>
+                            <h3 class="text-2xl font-black mb-6 uppercase border-b border-gray-700 pb-3 tracking-widest font-tech text-white">Agent's Report</h3>
+                            <p class="text-base leading-relaxed font-medium mb-6 text-gray-300 font-base">
+                                Write a short 100-word report about a strange light you saw in the sky.
+                            </p>
+                            <ul class="list-disc pl-6 text-sm font-bold space-y-3 text-gray-400 font-base">
+                                <li>Use <strong class="text-red-500 underline">Must be</strong>, <strong class="text-yellow-500 underline">Might be</strong>, or <strong class="text-[var(--accent)] underline">Can't be</strong>.</li>
+                                <li>Use 2 words from the Lexicon (UFO, Secret, Fake, Invasion).</li>
+                            </ul>
+                        </div>
+
+                        <!-- Review & Rate -->
+                        <div class="x-panel p-8 text-center flex flex-col justify-center border border-gray-700 bg-black/80">
+                            <p class="mb-6 text-lg font-bold text-gray-400 uppercase tracking-widest font-tech">Rate the terror level of this scenario:</p>
+                            <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                                <button onclick="rate(1)" class="alien-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">👽</button>
+                                <button onclick="rate(2)" class="alien-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">👽</button>
+                                <button onclick="rate(3)" class="alien-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">👽</button>
+                                <button onclick="rate(4)" class="alien-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">👽</button>
+                                <button onclick="rate(5)" class="alien-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">👽</button>
+                            </div>
+                            <div id="rat-hub" class="hidden p-3 bg-black rounded font-bold text-sm text-center uppercase tracking-widest text-red-500 w-max mx-auto font-tech border border-red-900">> RATED <span id="star-c" class="text-white mx-2 font-black text-2xl font-tech"></span> ALIENS.</div>
+                        </div>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="x-btn px-12 py-5 text-xl shadow-[0_0_20px_rgba(220,38,38,0.3)]">
+                        Close Secure Channel
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- DICTIONARY MODAL -->
+    <div id="dict-modal" class="fixed inset-0 z-[10000] hidden align-items-center justify-center bg-black/85 backdrop-blur-md">
+        <div class="x-panel p-8 max-w-lg w-full m-4 relative z-10 border-t-4 border-[var(--accent)] bg-[#050505] flex flex-col justify-center">
+            <button onclick="closeDict()" class="absolute top-4 right-4 text-gray-500 hover:text-white font-black text-2xl">✕</button>
+            <h3 id="dict-word" class="text-3xl mb-2 text-white uppercase tracking-widest font-tech font-black">Word</h3>
+            <p id="dict-def" class="text-lg font-base text-gray-400 mb-6 pb-6 border-b border-gray-800 leading-relaxed">Definition goes here.</p>
+            <div class="follow-up-box !mt-0 !bg-black/50">
+                <p class="font-bold text-[var(--accent)] text-[10px] uppercase tracking-widest mb-2 font-tech">🗣️ Agent Inquiry:</p>
+                <p id="dict-prompt" class="font-base text-white text-base">Prompt text</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-black/90 backdrop-blur-xl border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-xl tracking-widest uppercase text-[var(--text-main)] font-tech">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l border-[var(--border-color)] pl-2 opacity-50 font-bold font-tech">B1 Module</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" id="btn-prev" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-[var(--bg-main)] transition-colors text-[var(--text-main)] shadow-sm bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white" title="Previous">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-black/60 h-2 md:h-3 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300 shadow-[0_0_10px_var(--accent)]"></div>
+            </div>
+            <button onclick="nextSlide()" id="btn-next" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded hover:bg-[var(--accent)] hover:text-[var(--bg-main)] transition-colors text-[var(--text-main)] shadow-sm bg-white/5 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white" title="Next">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-tech text-[var(--text-muted)]">
+            Page <span id="page-num" class="text-[var(--text-main)] ml-1 font-black">01</span> <span class="opacity-50 text-xs font-tech">/ <span id="total-pages">21</span></span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#050505] border-l-2 border-[var(--accent)] z-50 translate-x-full flex flex-col shadow-[-10px_0px_50px_rgba(0,0,0,0.9)] transition-transform duration-500 text-[var(--accent)] font-tech">
+        <div class="p-6 border-b border-[var(--border-color)] bg-[#0a0a0a] flex justify-between items-center shadow-md">
+            <h2 class="font-black uppercase tracking-widest text-lg flex items-center gap-2">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                Area 51 Logs
+            </h2>
+            <button onclick="toggleNotepad()" class="text-gray-500 hover:text-white font-black text-3xl px-2 transition-colors">✕</button>
+        </div>
+        <div class="flex gap-2 p-4 bg-[#0a0a0a] border-b border-[var(--border-color)]">
+            <button onclick="addNoteTimestamp()" class="flex-1 flex items-center justify-center gap-2 text-xs text-[var(--accent)] border border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black py-2 rounded transition-colors font-bold">TAG</button>
+            <button onclick="clearWhiteboard()" class="flex-1 flex items-center justify-center gap-2 text-xs text-red-500 border border-red-500 hover:bg-red-500 hover:text-black py-2 rounded transition-colors font-bold">WIPE</button>
+            <button onclick="downloadNotes()" class="flex-1 flex items-center justify-center gap-2 text-xs text-black bg-[var(--accent)] hover:brightness-125 py-2 rounded transition-colors font-bold">EXPORT</button>
+        </div>
+        <textarea id="whiteboard-textarea" class="flex-1 w-full bg-transparent p-8 font-tech font-medium text-xl leading-relaxed outline-none resize-none placeholder:text-gray-700 text-[var(--accent)]" placeholder="Enter classified notes here..."></textarea>
+    </aside>
+    
+    <div id="overlay-dark" class="fixed inset-0 bg-black/70 z-[45] hidden backdrop-blur-md transition-opacity" onclick="toggleNotepad()"></div>
+
+    <!-- JS LOGIC -->
+    <script>
+        var currentSlide = 0;
+        var slides = document.querySelectorAll('.slide');
+        var totalSlides = slides.length;
+        var isSignalActive = false;
+
+        function updateUI() {
+            var pageNumEl = document.getElementById('page-num');
+            var totalPagesEl = document.getElementById('total-pages');
+            var progEl = document.getElementById('lcd-prog');
+            var btnPrev = document.getElementById('btn-prev');
+            var btnNext = document.getElementById('btn-next');
+            
+            if(pageNumEl) pageNumEl.innerText = (currentSlide + 1).toString().padStart(2, '0');
+            if(totalPagesEl) totalPagesEl.innerText = totalSlides;
+            
+            if(progEl && totalSlides > 1) {
+                progEl.style.width = ((currentSlide / (totalSlides - 1)) * 100) + '%';
+            }
+            
+            if(btnPrev) btnPrev.disabled = currentSlide === 0;
+            if(btnNext) btnNext.disabled = currentSlide === totalSlides - 1;
+
+            var iframes = document.querySelectorAll('iframe');
+            for(var j=0; j<iframes.length; j++) {
+                var src = iframes[j].src;
+                iframes[j].src = src; 
+            }
+
+            var mainArea = document.querySelector('main');
+            if(mainArea) mainArea.scrollTop = 0;
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            for(var j=0; j<slides.length; j++) {
+                slides[j].classList.remove('active');
+            }
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', function(e) {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Fullscreen & Notepad
+        function toggleFullscreen() {
+            var doc = window.document;
+            var docEl = doc.documentElement;
+            var req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            var exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    var promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(function(err) {});
+                } else {
+                    var promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(function(err) {});
+                }
+            } catch (err) {}
+        }
+
+        function toggleNotepad() {
+            var panel = document.getElementById('notepad-panel');
+            var overlay = document.getElementById('overlay-dark');
+            if(panel) panel.classList.toggle('translate-x-full');
+            if(overlay) overlay.classList.toggle('hidden');
+        }
+
+        function addNoteTimestamp() {
+            var textarea = document.getElementById('whiteboard-textarea');
+            if(textarea) {
+                textarea.value += "\n[ --- RECORD " + (currentSlide + 1) + " --- ]\n> ";
+                textarea.focus();
+            }
+        }
+        function clearWhiteboard() {
+            var textarea = document.getElementById('whiteboard-textarea');
+            if(textarea && textarea.value.trim() !== '' && confirm("Wipe all data?")) {
+                textarea.value = '';
+            }
+        }
+        function downloadNotes() {
+            var textarea = document.getElementById('whiteboard-textarea');
+            if(!textarea) return;
+            var text = textarea.value;
+            if(!text.trim()) return alert("No data to export.");
+            var blob = new Blob([text], { type: 'text/plain' });
+            var anchor = document.createElement('a');
+            anchor.download = "WOLFLIX_DISCLOSURE_B1_" + new Date().toISOString().split('T')[0] + ".txt";
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.target = '_blank'; anchor.style.display = 'none';
+            document.body.appendChild(anchor); anchor.click(); document.body.removeChild(anchor);
+        }
+
+        // Praise System
+        function triggerPraise(main, icon) {
+            var popup = document.getElementById('praise-popup');
+            var textContainer = document.getElementById('praise-text');
+            if(textContainer) textContainer.innerHTML = main + " <span class='ml-3'>" + icon + "</span>";
+            if(popup) {
+                popup.classList.remove('hidden');
+                popup.classList.remove('toast-anim');
+                void popup.offsetWidth; 
+                popup.classList.add('toast-anim');
+                setTimeout(function() {
+                    popup.classList.add('hidden');
+                    popup.classList.remove('toast-anim');
+                }, 2500);
+            }
+        }
+
+        // --- VOCABULARY MATCHING LOGIC ---
+        let selectedWord = null;
+        let matchCount = 0;
+
+        function handleMatchSelect(btn, type) {
+            if(btn.classList.contains('matched')) return;
+
+            if(type === 'word') {
+                document.querySelectorAll('.word-btn').forEach(b => {
+                    if(!b.classList.contains('matched')) b.classList.remove('selected');
+                });
+                btn.classList.add('selected');
+                selectedWord = btn;
+            } else if (type === 'def' && selectedWord) {
+                if(btn.dataset.match === selectedWord.dataset.match) {
+                    btn.classList.add('matched');
+                    selectedWord.classList.add('matched');
+                    selectedWord.classList.remove('selected');
+                    selectedWord = null;
+                    matchCount++;
+
+                    if(matchCount === 4) {
+                        document.getElementById('lex-success').classList.remove('hidden');
+                        triggerPraise('FILES DECRYPTED!', '🔓');
+                    }
+                } else {
+                    btn.classList.add('error-shake', 'border-red-500', 'text-red-500');
+                    setTimeout(() => {
+                        btn.classList.remove('error-shake', 'border-red-500', 'text-red-500');
+                    }, 400);
+                }
+            }
+        }
+
+        // THE SIGNAL EVENT
+        function triggerSignalEvent() {
+            if (isSignalActive) {
+                nextSlide();
+                return;
+            }
+            var btn = document.getElementById('signal-btn');
+            if (btn) btn.disabled = true;
+            
+            var overlay = document.getElementById('signal-layer');
+            if(overlay) overlay.classList.add('signal-active');
+            
+            setTimeout(function() {
+                document.body.classList.add('theme-terror');
+                var hTitle = document.getElementById('header-title');
+                if(hTitle) {
+                    hTitle.innerText = "COSMIC TERROR";
+                    hTitle.classList.add('text-red-500');
+                }
+                isSignalActive = true;
+            }, 1500);
+
+            setTimeout(function() {
+                nextSlide(); 
+                if(overlay) overlay.classList.remove('signal-active');
+            }, 4000);
+        }
+
+        // Script Modal
+        function showDef(word, def, ex, prompt) {
+            var wEl = document.getElementById('dict-word');
+            var dEl = document.getElementById('dict-def');
+            var pEl = document.getElementById('dict-prompt');
+            var mEl = document.getElementById('dict-modal');
+            
+            if(wEl) wEl.innerText = word;
+            if(dEl) dEl.innerHTML = "<strong class='text-[var(--text-main)]'>Definition:</strong> " + def + "<br><br><span class='italic text-gray-500'>\"" + ex + "\"</span>";
+            if(pEl) pEl.innerText = prompt;
+            if(mEl) mEl.style.display = 'flex';
+        }
+
+        function closeDict() {
+            var mEl = document.getElementById('dict-modal');
+            if(mEl) mEl.style.display = 'none';
+        }
+
+        // Rating
+        function rate(n) {
+            var drops = document.querySelectorAll('.alien-rating');
+            for(var i=0; i<drops.length; i++) {
+                if(i >= n) {
+                    drops[i].classList.add('grayscale', 'opacity-30');
+                    drops[i].style.filter = "none";
+                } else {
+                    drops[i].classList.remove('grayscale', 'opacity-30');
+                    drops[i].style.filter = "drop-shadow(0 0 15px rgba(220,38,38,0.8))";
+                }
+            }
+            var hub = document.getElementById('rat-hub');
+            var starC = document.getElementById('star-c');
+            if(hub) hub.classList.remove('hidden');
+            if(starC) starC.innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
